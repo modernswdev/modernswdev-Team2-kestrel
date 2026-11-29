@@ -7,6 +7,18 @@
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
   </head>
   <body>
+    {% if sandbox_hours %}
+      <aside class="sandbox-banner">
+        <p>
+          <strong>Demo sandbox.</strong> Your changes are private to this browser and are deleted
+          after {{ sandbox_hours }} hours without a visit. You start logged in as
+          {{ sandbox_login[0] }} (password {{ sandbox_login[1] }}); register your own account any time.
+        </p>
+        <form method="post" action="{{ url_for('sandbox.reset') }}">
+          <button type="submit">Start over</button>
+        </form>
+      </aside>
+    {% endif %}
     <nav>
       <h1><a href="{{ url_for('index') }}">PawLink</a></h1>
       <ul>
