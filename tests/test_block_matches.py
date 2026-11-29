@@ -14,6 +14,17 @@ def test_matches_show_other_owners_dogs_only(client, auth):
     assert b"Max" in page and b"Charlie" in page
     assert b"Buddy" not in page
 
+def test_match_cards_show_issue_26_details(client, auth):
+    # Max: 5 yr Male, ZIP 72032 (Conway), size 4, energy 5, temperament 4
+    auth.login()
+    page = client.get("/matches/").data.decode()
+    max_card = next(c for c in page.split("<article>") if "<h2>Max " in c)
+    assert "(5 yr, Male)" in max_card
+    assert "mi away)" in max_card
+    assert "Large (61-90 lbs)" in max_card
+    assert "Intense - non-stop stamina" in max_card
+    assert "Outgoing - friendly, loves group play" in max_card
+
 def test_blocked_match_disappears_from_matches(client, auth, app):
     auth.login()
     client.post("/matches/block/2")

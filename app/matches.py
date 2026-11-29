@@ -5,6 +5,7 @@ from flask import (
 from app.auth import login_required
 from app.compatibility import calculate_miles, lookup_coordinates, score
 from app.db import get_db
+from app.dogs import ENERGY_LEVELS, SIZES, TEMPERAMENTS
 
 bp = Blueprint('matches', __name__, url_prefix='/matches')
 
@@ -35,13 +36,16 @@ def _best_matches(db, user_id, owner_ids):
     matches = []
     for other in others:
         best = None
+        best_miles = None
         for mine in my_dogs:
             miles = calculate_miles(coord(mine['zip_code']), coord(other['zip_code']))
             value = score(mine, other, miles)
             if best is None or value > best:
                 best = value
+                best_miles = miles
         if best is not None:
-            matches.append({'dog': other, 'score': best})
+            # miles is from whichever of my dogs gave the best score (None if a ZIP wasn't found)
+            matches.append({'dog': other, 'score': best, 'miles': best_miles})
     matches.sort(key=lambda m: m['score'], reverse=True)
     return matches
 
@@ -72,7 +76,10 @@ def index():
         ).fetchall()
 
     matches = _best_matches(db, g.user['id'], [o['id'] for o in owners])
-    return render_template('matches/index.html', matches=matches, show_blocked=show_blocked)
+    return render_template(
+        'matches/index.html', matches=matches, show_blocked=show_blocked,
+        sizes=SIZES, energy_levels=ENERGY_LEVELS, temperaments=TEMPERAMENTS
+    )
 
 
 @bp.route('/block/<int:user_id>', methods=('POST',))
