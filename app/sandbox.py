@@ -1,6 +1,5 @@
 # AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
-"""Preview (sandbox) mode: every visitor gets a private, throwaway copy of PawLink
-to try it out, while real accounts are still to come.
+"""Demo sandbox mode: every visitor gets a private, throwaway copy of PawLink.
 
 Turned on with PAWLINK_SANDBOX (FLASK_PAWLINK_SANDBOX=true in the container).
 The first request from a browser copies a pre-seeded template database to a file

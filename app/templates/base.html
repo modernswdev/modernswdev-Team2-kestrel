@@ -10,10 +10,9 @@
     {% if sandbox_hours %}
       <aside class="sandbox-banner">
         <p>
-          <strong>PawLink preview.</strong> You're trying PawLink in your own private copy:
-          nobody else sees what you do here, and it's cleared after {{ sandbox_hours }} hours
-          without a visit. Real accounts are coming later. You're logged in as
-          {{ sandbox_login[0] }} (password {{ sandbox_login[1] }}).
+          <strong>Demo sandbox.</strong> Your changes are private to this browser and are deleted
+          after {{ sandbox_hours }} hours without a visit. You start logged in as
+          {{ sandbox_login[0] }} (password {{ sandbox_login[1] }}); register your own account any time.
         </p>
         <form method="post" action="{{ url_for('sandbox.reset') }}">
           <button type="submit">Start over</button>
