@@ -94,3 +94,12 @@ def test_sandbox_mode_is_off_by_default(tmp_path):
     page = app.test_client().get("/").data.decode()
     assert "Demo sandbox." not in page
     assert not (tmp_path / "sandboxes").exists()
+
+
+def test_static_files_load_for_a_visitor_with_a_sandbox(sandbox_app):
+    # Static requests carry the login cookie too; the user lookup must use the
+    # visitor's sandbox, not the (here empty) main database
+    client = sandbox_app.test_client()
+    client.get("/")
+    assert client.get("/static/manifest.json").status_code == 200
+    assert client.get("/sw.js").status_code == 200

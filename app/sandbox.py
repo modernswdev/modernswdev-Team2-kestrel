@@ -88,15 +88,21 @@ def _prune(directory, keep):
 
 
 def _use_sandbox():
-    if request.endpoint in NO_SANDBOX_ENDPOINTS:
-        return
     directory = _directory()
     version = current_app.extensions['pawlink_sandbox_version']
     template = os.path.join(directory, f'template-{version}.sqlite')
 
     sandbox_id = request.cookies.get(COOKIE, '')
     path = os.path.join(directory, f'{version}-{sandbox_id}.sqlite')
-    is_new = not (VALID_ID.match(sandbox_id) and os.path.exists(path))
+    exists = bool(VALID_ID.match(sandbox_id)) and os.path.exists(path)
+    if request.endpoint in NO_SANDBOX_ENDPOINTS:
+        # Never create a sandbox for these, but they carry the login cookie too, so
+        # auth must look the user up in the visitor's sandbox, not the main database
+        if exists:
+            g.db_path = path
+        return
+
+    is_new = not exists
     if is_new:
         _prune(directory, keep=template)
         if not os.path.exists(template):
