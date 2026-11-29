@@ -6,6 +6,14 @@ from app.db import get_db, init_db
 with open(os.path.join(os.path.dirname(__file__), "test_data.sql"), "rb") as f:
     _data_sql = f.read().decode("utf8")
 
+# create_app() reads FLASK_* environment variables, so settings left in the
+# environment (a deployment's FLASK_PAWLINK_SANDBOX=true, for example, passed into
+# a Docker build) would change how every test runs; each test starts without them.
+@pytest.fixture(autouse=True)
+def _no_flask_environment(monkeypatch):
+    for key in [k for k in os.environ if k.startswith("FLASK_")]:
+        monkeypatch.delenv(key)
+
 @pytest.fixture
 def app():
     db_fd, db_path = tempfile.mkstemp()

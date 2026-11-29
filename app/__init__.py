@@ -6,11 +6,21 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY='dev',
         DATABASE=os.path.join(app.instance_path, 'pawlink.sqlite'),
+        PAWLINK_SANDBOX=False,  # public demo mode: a private throwaway copy per visitor (app/sandbox.py)
+        SANDBOX_HOURS=24,
     )
+    # FLASK_-prefixed environment variables override the defaults above, e.g.
+    # FLASK_SECRET_KEY so a deployment doesn't ship with 'dev', FLASK_PAWLINK_SANDBOX=true
+    app.config.from_prefixed_env()
 
     @app.route('/')
     def index():
         return render_template('index.html')
+
+    @app.route('/healthz')
+    def healthz():
+        # For container health checks; answers without touching the database
+        return {'status': 'healthy'}
 
     @app.route("/sw.js")
     def service_worker():
@@ -25,6 +35,10 @@ def create_app(test_config=None):
     from . import db
     db.init_app(app)
 
+    # Before auth: in sandbox mode the visitor's database must be chosen first
+    from . import sandbox
+    sandbox.init_app(app)
+
     from . import auth
     app.register_blueprint(auth.bp)
 
@@ -33,6 +47,15 @@ def create_app(test_config=None):
 
     from . import matches
     app.register_blueprint(matches.bp)
+
+    from . import meetups
+    app.register_blueprint(meetups.bp)
+
+    from . import messages
+    app.register_blueprint(messages.bp)
+
+    from . import demo
+    demo.init_app(app)
 
 
     return app

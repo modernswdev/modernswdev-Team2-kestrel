@@ -1,9 +1,40 @@
 {% extends 'base.html' %}
 
-{% block header %}
-  <h1>{% block title %}Home{% endblock %}</h1>
-{% endblock %}
+{% block title %}Home{% endblock %}
 
 {% block content %}
-  <p>Better matches, better playdates.</p>
+  <section class="hero">
+    <h1>Better matches, better playdates.</h1>
+    <p>
+      PawLink links pups and people for safer, more predictable park meetups. Build a profile
+      with your dog's size, energy and temperament, and PawLink ranks nearby dogs by how well
+      they'd play together.
+    </p>
+    {% if g.user %}
+      <p>
+        <a href="{{ url_for('matches.index') }}" role="button">See your matches</a>
+        <a href="{{ url_for('dogs.index') }}" role="button" class="secondary outline">My dogs</a>
+      </p>
+    {% else %}
+      <p>
+        <a href="{{ url_for('auth.register') }}" role="button">Get started</a>
+        <a href="{{ url_for('auth.login') }}" role="button" class="secondary outline">Log in</a>
+      </p>
+    {% endif %}
+  </section>
+
+  <div class="card-grid">
+    <article>
+      <h3>Dog profiles</h3>
+      <p>Rate your dog from 1 to 5 on size, energy and temperament, and add your ZIP code.</p>
+    </article>
+    <article>
+      <h3>Ranked matches</h3>
+      <p>Every nearby dog gets a compatibility score, weighted toward temperament and energy, with closer dogs ranked higher.</p>
+    </article>
+    <article>
+      <h3>Stay in control</h3>
+      <p>Block an owner at any time: you stop seeing each other's dogs, and you can unblock later.</p>
+    </article>
+  </div>
 {% endblock %}

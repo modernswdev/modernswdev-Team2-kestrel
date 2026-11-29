@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Meetups{% endblock %}</h1>
+  <p class="muted">Request a meetup from any dog on your <a href="{{ url_for('matches.index') }}">Matches</a> page.</p>
+{% endblock %}
+
+{% block content %}
+  <section>
+    <h2>Waiting for you</h2>
+    <div class="card-grid">
+      {% for m in incoming %}
+        <article class="meetup">
+          <h3>{{ m['requester_dog'] }} wants to meet {{ m['recipient_dog'] }}</h3>
+          <p><strong>Where:</strong> {{ m['park'] }}<br><strong>When:</strong> {{ m['meet_at'] | meetup_time }}</p>
+          <p class="muted">From {{ m['requester_name'] }}</p>
+          <footer class="grid">
+            <form method="post" action="{{ url_for('meetups.respond', meetup_id=m['id'], action='accept') }}">
+              <button type="submit">Accept</button>
+            </form>
+            <form method="post" action="{{ url_for('meetups.respond', meetup_id=m['id'], action='decline') }}">
+              <button type="submit" class="secondary outline">Decline</button>
+            </form>
+          </footer>
+        </article>
+      {% else %}
+        <p class="muted">No requests waiting.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Upcoming</h2>
+    <div class="card-grid">
+      {% for m in upcoming %}
+        <article class="meetup">
+          <h3>{{ m['requester_dog'] }} &amp; {{ m['recipient_dog'] }}</h3>
+          <p><strong>Where:</strong> {{ m['park'] }}<br><strong>When:</strong> {{ m['meet_at'] | meetup_time }}</p>
+          <p class="muted">{{ m['requester_name'] }} and {{ m['recipient_name'] }}</p>
+        </article>
+      {% else %}
+        <p class="muted">No meetups planned yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Requests you sent</h2>
+    <div class="card-grid">
+      {% for m in sent %}
+        <article class="meetup">
+          <h3>{{ m['requester_dog'] }} → {{ m['recipient_dog'] }}</h3>
+          <p><strong>Where:</strong> {{ m['park'] }}<br><strong>When:</strong> {{ m['meet_at'] | meetup_time }}</p>
+          <p><mark class="status-{{ m['status'] }}">{{ 'Waiting for a reply' if m['status'] == 'pending' else 'Declined' }}</mark>
+            <span class="muted">· {{ m['recipient_name'] }}</span></p>
+        </article>
+      {% else %}
+        <p class="muted">You haven't sent any requests.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -3,32 +3,39 @@
 {% block header %}
   <h1>{% block title %}{% if show_blocked %}Blocked Matches{% else %}Matches{% endif %}{% endblock %}</h1>
   {% if show_blocked %}
-    <a href="{{ url_for('matches.index') }}">Show matches</a>
+    <p><a href="{{ url_for('matches.index') }}">← Show matches</a></p>
   {% else %}
-    <a href="{{ url_for('matches.index', show='blocked') }}">Show blocked matches</a>
+    <p class="muted">Ranked by how well each dog would play with yours: temperament, energy, size and distance.
+      <a href="{{ url_for('matches.index', show='blocked') }}">Show blocked matches</a></p>
   {% endif %}
 {% endblock %}
 
 {% block content %}
+  <div class="card-grid">
   {% for match in matches %}
     <article>
+      {% if not show_blocked %}<span class="match-percent">{{ match.percent }}% match</span>{% endif %}
       <h2>{{ match.dog['name'] }} ({{ match.dog['age'] }} yr, {{ match.dog['sex'] }})</h2>
-      <p>Owner: {{ match.dog['owner_name'] }} · ZIP {{ match.dog['zip_code'] }}{% if match.miles is not none %} ({{ '%.1f'|format(match.miles) }} mi away){% endif %}</p>
+      <p class="muted">Owner: {{ match.dog['owner_name'] }} · {{ match.place or 'ZIP' }} {{ match.dog['zip_code'] }}{% if match.miles is not none %} ({{ '%.1f'|format(match.miles) }} mi away){% endif %}</p>
       <ul>
         <li><strong>Size:</strong> {{ sizes[match.dog['size']] }}</li>
         <li><strong>Energy:</strong> {{ energy_levels[match.dog['energy_level']] }}</li>
         <li><strong>Temperament:</strong> {{ temperaments[match.dog['temperament']] }}</li>
       </ul>
-      <p><strong>Compatibility:</strong> {{ '%.1f'|format(match.score) }} / 24</p>
-      {% if show_blocked %}
-        <form method="post" action="{{ url_for('matches.unblock', user_id=match.dog['owner_id']) }}">
-          <button type="submit">Unblock {{ match.dog['owner_name'] }}</button>
-        </form>
-      {% else %}
-        <form method="post" action="{{ url_for('matches.block', user_id=match.dog['owner_id']) }}">
-          <button type="submit">Block {{ match.dog['owner_name'] }}</button>
-        </form>
-      {% endif %}
+      <footer>
+        <p class="muted"><strong>Compatibility:</strong> {{ '%.1f'|format(match.score) }} / 24</p>
+        {% if show_blocked %}
+          <form method="post" action="{{ url_for('matches.unblock', user_id=match.dog['owner_id']) }}">
+            <button type="submit" class="secondary">Unblock {{ match.dog['owner_name'] }}</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('meetups.create', dog_id=match.dog['id']) }}" role="button" class="meet-button">Request a meetup</a>
+          <a href="{{ url_for('messages.thread', user_id=match.dog['owner_id']) }}" role="button" class="meet-button secondary">Message {{ match.dog['owner_name'] }}</a>
+          <form method="post" action="{{ url_for('matches.block', user_id=match.dog['owner_id']) }}">
+            <button type="submit" class="secondary outline">Block {{ match.dog['owner_name'] }}</button>
+          </form>
+        {% endif %}
+      </footer>
     </article>
   {% else %}
     {% if show_blocked %}
@@ -37,4 +44,5 @@
       <p>No matches yet. <a href="{{ url_for('dogs.create') }}">Add a dog</a> to see compatible pups.</p>
     {% endif %}
   {% endfor %}
+  </div>
 {% endblock %}

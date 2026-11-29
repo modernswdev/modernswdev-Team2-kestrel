@@ -1,0 +1,234 @@
+/* AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+   PawLink styles on top of Pico CSS (static/css/pico.min.css).
+   Mobile first: the base rules are for phones; wider screens only add columns. */
+
+/* Brand green (also the manifest's theme_color) as Pico's primary colour.
+   Same selectors Pico uses for its light theme, so these (loaded later) win. */
+[data-theme=light],
+:root:not([data-theme=dark]) {
+  --pico-primary: #2d6a4f;
+  --pico-primary-background: #2d6a4f;
+  --pico-primary-border: #2d6a4f;
+  --pico-primary-underline: rgba(45, 106, 79, 0.5);
+  --pico-primary-hover: #1b4332;
+  --pico-primary-hover-background: #1b4332;
+  --pico-primary-hover-border: #1b4332;
+  --pico-primary-hover-underline: #1b4332;
+  --pico-primary-focus: rgba(45, 106, 79, 0.35);
+  --pico-primary-inverse: #fff;
+  --pawlink-accent: #2d6a4f;
+}
+
+/* Header: brand on the left, links wrap under it on narrow phones */
+body > header nav {
+  flex-wrap: wrap;
+}
+body > header nav ul {
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+.nav-user {
+  display: none; /* shown from tablet width up */
+}
+/* Phones: tighter links so the whole menu fits on one row under the brand */
+body > header nav ul:last-child {
+  margin-left: -0.25rem;
+}
+body > header nav ul:last-child li {
+  padding: 0.4rem 0.25rem;
+  font-size: 0.88rem;
+}
+
+/* Demo sandbox notice, full width above the header */
+.sandbox-banner {
+  background: #fff3bf;
+  color: #5c4500;
+  font-size: 0.8rem;
+  padding: 0.5rem 0;
+}
+.sandbox-banner .container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sandbox-banner p,
+.sandbox-banner form {
+  margin: 0;
+}
+.sandbox-banner button {
+  padding: 0.2rem 0.75rem;
+  margin: 0;
+  font-size: 0.8rem;
+  width: auto;
+  white-space: nowrap;
+}
+
+.flash {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid var(--pawlink-accent);
+  background: var(--pico-card-background-color);
+  border-radius: var(--pico-border-radius);
+}
+
+main > header h1 {
+  margin-bottom: 0.5rem;
+}
+
+/* Cards: one column on phones */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+.card-grid > article {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.card-grid > article h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+}
+.card-grid > article ul {
+  padding-left: 1rem;
+  margin-bottom: 0.75rem;
+}
+.card-grid > article footer {
+  margin-top: auto;
+}
+.card-grid > article form,
+.card-grid > article button {
+  margin-bottom: 0;
+}
+.card-grid > article button {
+  width: 100%; /* easy to tap */
+}
+
+.match-percent {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--pawlink-accent);
+}
+.muted {
+  color: var(--pico-muted-color);
+  font-size: 0.9rem;
+}
+
+.hero {
+  padding: 0.5rem 0 1rem;
+}
+.hero [role=button] {
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+/* Tablet and up: more columns, compact banner on one line */
+@media (min-width: 768px) {
+  .nav-user {
+    display: inline-block;
+  }
+  body > header nav ul:last-child li {
+    padding: var(--pico-nav-element-spacing-vertical) var(--pico-nav-element-spacing-horizontal);
+    font-size: inherit;
+  }
+  .sandbox-banner .container {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+  .narrow {
+    max-width: 28rem;
+  }
+  .hero p {
+    max-width: 42rem;
+  }
+}
+
+/* Match card and meetup actions: full-width, easy to tap */
+.meet-button {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.meetup footer.grid {
+  grid-template-columns: 1fr 1fr; /* Accept / Decline side by side, even on phones */
+}
+.meetup h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+section + section {
+  margin-top: 1.5rem;
+}
+mark.status-pending {
+  background: #fff3bf;
+}
+mark.status-declined {
+  background: #ffe3e3;
+}
+
+/* Messages */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--pico-card-background-color);
+  box-shadow: var(--pico-card-box-shadow);
+}
+.bubble p {
+  margin: 0 0 0.25rem;
+  white-space: pre-wrap;
+}
+.bubble time {
+  font-size: 0.75rem;
+  color: var(--pico-muted-color);
+}
+.bubble.mine {
+  align-self: flex-end;
+  background: #d8f3dc;
+}
+.bubble.theirs {
+  align-self: flex-start;
+}
+.message-form textarea {
+  margin-bottom: 0.5rem;
+}
+a.conversation {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+a.conversation article {
+  margin-bottom: 0.75rem;
+}
+a.conversation time {
+  float: right;
+  font-size: 0.8rem;
+}
+a.conversation p {
+  margin: 0.25rem 0 0;
+}

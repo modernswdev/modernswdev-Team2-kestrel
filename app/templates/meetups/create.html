@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Meet {{ dog['name'] }}{% endblock %}</h1>
+  <p class="muted">Ask {{ dog['owner_name'] }} to meet at a park. They can accept or decline.</p>
+{% endblock %}
+
+{% block content %}
+  <form method="post" class="narrow">
+    <label for="my_dog_id">Your dog
+      <select name="my_dog_id" id="my_dog_id" required>
+        {% for d in my_dogs %}
+          <option value="{{ d['id'] }}" {% if request.form['my_dog_id'] == d['id']|string %}selected{% endif %}>{{ d['name'] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label for="park">Park
+      <input name="park" id="park" placeholder="e.g. Burns Park, North Little Rock" value="{{ request.form['park'] }}" required>
+    </label>
+    <div class="grid">
+      <label for="date">Date
+        <input type="date" name="date" id="date" value="{{ request.form['date'] }}" required>
+      </label>
+      <label for="time">Time
+        <input type="time" name="time" id="time" value="{{ request.form['time'] }}" required>
+      </label>
+    </div>
+    <input type="submit" value="Send request">
+  </form>
+{% endblock %}
