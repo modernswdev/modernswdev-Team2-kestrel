@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Messages{% endblock %}</h1>
+  <p class="muted">Start a conversation from any dog on your <a href="{{ url_for('matches.index') }}">Matches</a> page.</p>
+{% endblock %}
+
+{% block content %}
+  {% for c in conversations %}
+    <a href="{{ url_for('messages.thread', user_id=c['other_id']) }}" class="conversation">
+      <article>
+        <strong>{{ c['username'] }}</strong>
+        <time class="local-time muted" datetime="{{ c['sent_at'] | utc_iso }}">{{ c['sent_at'] | utc_label }}</time>
+        <p class="muted">{{ 'You: ' if c['sender_id'] == g.user['id'] }}{{ c['body'] | truncate(80) }}</p>
+      </article>
+    </a>
+  {% else %}
+    <p class="muted">No conversations yet.</p>
+  {% endfor %}
+{% endblock %}

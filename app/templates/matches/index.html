@@ -30,6 +30,7 @@
           </form>
         {% else %}
           <a href="{{ url_for('meetups.create', dog_id=match.dog['id']) }}" role="button" class="meet-button">Request a meetup</a>
+          <a href="{{ url_for('messages.thread', user_id=match.dog['owner_id']) }}" role="button" class="meet-button secondary">Message {{ match.dog['owner_name'] }}</a>
           <form method="post" action="{{ url_for('matches.block', user_id=match.dog['owner_id']) }}">
             <button type="submit" class="secondary outline">Block {{ match.dog['owner_name'] }}</button>
           </form>

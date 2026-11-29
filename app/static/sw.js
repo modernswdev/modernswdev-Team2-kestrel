@@ -3,10 +3,11 @@
 // caches the static files (styles, icons) so the app shell loads instantly.
 // Pages always come from the network: they show each visitor's own data.
 // Bump the version whenever a file in SHELL changes, or installed apps keep the old copy
-const CACHE = "pawlink-static-v2";
+const CACHE = "pawlink-static-v4";
 const SHELL = [
   "/static/css/pico.min.css",
   "/static/css/pawlink.css",
+  "/static/js/pawlink.js",
   "/static/icons/icon.svg",
   "/static/icons/icon-192.png",
   "/static/manifest.json",

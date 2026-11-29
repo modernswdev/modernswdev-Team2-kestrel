@@ -41,6 +41,7 @@
             <li><a href="{{ url_for('dogs.index') }}">My Dogs</a></li>
             <li><a href="{{ url_for('matches.index') }}">Matches</a></li>
             <li><a href="{{ url_for('meetups.index') }}">Meetups</a></li>
+            <li><a href="{{ url_for('messages.index') }}">Messages</a></li>
             <li><a href="{{ url_for('auth.logout') }}">Log Out</a></li>
           {% else %}
             <li><a href="{{ url_for('auth.register') }}">Register</a></li>
@@ -56,6 +57,7 @@
       {% endfor %}
       {% block content %}{% endblock %}
     </main>
+    <script src="{{ url_for('static', filename='js/pawlink.js') }}"></script>
     <script>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js");

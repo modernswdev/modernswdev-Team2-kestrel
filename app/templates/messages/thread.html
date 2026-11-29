@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}{{ other['username'] }}{% endblock %}</h1>
+  <p class="muted">{{ other['dog_name'] }}'s owner · <a href="{{ url_for('messages.index') }}">All messages</a></p>
+{% endblock %}
+
+{% block content %}
+  <div class="thread">
+    {% for m in messages %}
+      <div class="bubble {{ 'mine' if m['sender_id'] == g.user['id'] else 'theirs' }}">
+        <p>{{ m['body'] }}</p>
+        <time class="local-time" datetime="{{ m['sent_at'] | utc_iso }}">{{ m['sent_at'] | utc_label }}</time>
+      </div>
+    {% else %}
+      <p class="muted">No messages yet. Say hello, and agree on a place and any boundaries before you meet.</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="message-form">
+    <label for="body" class="visually-hidden">Message</label>
+    <textarea name="body" id="body" rows="2" maxlength="{{ max_length }}" placeholder="Write a message…" required></textarea>
+    <button type="submit" data-needs-text="body">Send</button>
+  </form>
+{% endblock %}

@@ -37,6 +37,14 @@ body > header nav ul {
 .nav-user {
   display: none; /* shown from tablet width up */
 }
+/* Phones: tighter links so the whole menu fits on one row under the brand */
+body > header nav ul:last-child {
+  margin-left: -0.25rem;
+}
+body > header nav ul:last-child li {
+  padding: 0.4rem 0.25rem;
+  font-size: 0.88rem;
+}
 
 /* Demo sandbox notice, full width above the header */
 .sandbox-banner {
@@ -127,6 +135,10 @@ main > header h1 {
   .nav-user {
     display: inline-block;
   }
+  body > header nav ul:last-child li {
+    padding: var(--pico-nav-element-spacing-vertical) var(--pico-nav-element-spacing-horizontal);
+    font-size: inherit;
+  }
   .sandbox-banner .container {
     flex-direction: row;
     align-items: center;
@@ -164,4 +176,59 @@ mark.status-pending {
 }
 mark.status-declined {
   background: #ffe3e3;
+}
+
+/* Messages */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.bubble {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--pico-card-background-color);
+  box-shadow: var(--pico-card-box-shadow);
+}
+.bubble p {
+  margin: 0 0 0.25rem;
+  white-space: pre-wrap;
+}
+.bubble time {
+  font-size: 0.75rem;
+  color: var(--pico-muted-color);
+}
+.bubble.mine {
+  align-self: flex-end;
+  background: #d8f3dc;
+}
+.bubble.theirs {
+  align-self: flex-start;
+}
+.message-form textarea {
+  margin-bottom: 0.5rem;
+}
+a.conversation {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+a.conversation article {
+  margin-bottom: 0.75rem;
+}
+a.conversation time {
+  float: right;
+  font-size: 0.8rem;
+}
+a.conversation p {
+  margin: 0.25rem 0 0;
 }

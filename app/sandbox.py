@@ -37,6 +37,8 @@ VISITOR_PASSWORD = 'pawlink-demo'
 # name, age, sex, ZIP, size, energy level, temperament: the Bryant dog from slide 6
 VISITOR_DOG = ('Scout', 4, 'Male', '72022', 3, 4, 4)
 DEMO_MEETUP_PARK = 'Burns Park, North Little Rock'
+DEMO_MESSAGE = ("Hi! Bella would love to meet Scout. I sent a meetup request for Burns Park. "
+                "She's friendly but a little shy at first, so a quiet corner would be best.")
 
 bp = Blueprint('sandbox', __name__, url_prefix='/sandbox')
 
@@ -52,7 +54,7 @@ def _template_version(app):
     # A new schema or new demo data gets a new template; copies of the old one just expire
     with app.open_resource('schema.sql') as f:
         schema = f.read()
-    data = repr((DEMO_DOGS, VISITOR_EMAIL, VISITOR_DOG, DEMO_MEETUP_PARK)).encode()
+    data = repr((DEMO_DOGS, VISITOR_EMAIL, VISITOR_DOG, DEMO_MEETUP_PARK, DEMO_MESSAGE)).encode()
     return hashlib.sha256(schema + data).hexdigest()[:12]
 
 
@@ -83,6 +85,10 @@ def _build_template(path):
             'INSERT INTO meetups (requester_id, recipient_id, requester_dog_id, recipient_dog_id, park, meet_at)'
             ' VALUES (?, ?, ?, ?, ?, ?)',
             (bella['owner_id'], visitor_id, bella['id'], cursor.lastrowid, DEMO_MEETUP_PARK, '2000-01-01 10:00')
+        )
+        db.execute(
+            'INSERT INTO messages (sender_id, recipient_id, body) VALUES (?, ?, ?)',
+            (bella['owner_id'], visitor_id, DEMO_MESSAGE)
         )
         db.commit()
         close_db()
@@ -138,6 +144,8 @@ def _use_sandbox():
         # The demo meetup request is always two days out, at 10 AM
         soon = (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d 10:00')
         db.execute("UPDATE meetups SET meet_at = ? WHERE status = 'pending'", (soon,))
+        # ...and Bella's owner wrote 20 minutes before the visitor arrived
+        db.execute("UPDATE messages SET sent_at = datetime('now', '-20 minutes')")
         db.commit()
     # Keep the login for as long as the sandbox, instead of until the browser closes
     session.permanent = True

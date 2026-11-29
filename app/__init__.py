@@ -51,6 +51,9 @@ def create_app(test_config=None):
     from . import meetups
     app.register_blueprint(meetups.bp)
 
+    from . import messages
+    app.register_blueprint(messages.bp)
+
     from . import demo
     demo.init_app(app)
 

@@ -13,7 +13,7 @@ bp = Blueprint('meetups', __name__, url_prefix='/meetups')
 MEET_AT_FORMAT = '%Y-%m-%d %H:%M'
 
 
-def _blocked_between(db, user_a, user_b):
+def blocked_between(db, user_a, user_b):
     # Either direction counts, as on the matches page
     return db.execute(
         'SELECT 1 FROM blocks WHERE (blocker_id = ? AND blocked_id = ?)'
@@ -59,7 +59,7 @@ def create(dog_id):
         'SELECT d.*, u.username AS owner_name FROM dogs d JOIN users u ON u.id = d.owner_id'
         ' WHERE d.id = ?', (dog_id,)
     ).fetchone()
-    if their_dog is None or their_dog['owner_id'] == me or _blocked_between(db, me, their_dog['owner_id']):
+    if their_dog is None or their_dog['owner_id'] == me or blocked_between(db, me, their_dog['owner_id']):
         abort(404)
 
     my_dogs = db.execute('SELECT * FROM dogs WHERE owner_id = ? ORDER BY name', (me,)).fetchall()

@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS meetups;
 DROP TABLE IF EXISTS blocks;
 DROP TABLE IF EXISTS dogs;
@@ -51,4 +52,15 @@ CREATE TABLE meetups (
     FOREIGN KEY (recipient_id) REFERENCES users (id),
     FOREIGN KEY (requester_dog_id) REFERENCES dogs (id),
     FOREIGN KEY (recipient_dog_id) REFERENCES dogs (id)
+);
+
+CREATE TABLE messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER NOT NULL,
+    recipient_id INTEGER NOT NULL,
+    body TEXT NOT NULL CHECK (length(trim(body)) > 0),
+    sent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,  -- UTC
+    CHECK (sender_id != recipient_id),
+    FOREIGN KEY (sender_id) REFERENCES users (id),
+    FOREIGN KEY (recipient_id) REFERENCES users (id)
 );
