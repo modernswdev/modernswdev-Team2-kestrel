@@ -150,7 +150,7 @@ Then open <http://localhost:8000>.
 | Setting | What it does |
 | --- | --- |
 | `FLASK_SECRET_KEY` | Signs login sessions. **Set it to a long random value in any real deployment**; without it the app falls back to the insecure `dev` key and logs a warning. |
-| `FLASK_PAWLINK_SANDBOX=true` | **Public demo mode**, used by the live site. Each visitor gets a private copy of the app, starts logged in as a demo owner whose dog already has matches, and can register, add dogs and block without anyone else seeing it. A copy nobody has visited for 24 hours is deleted (`FLASK_SANDBOX_HOURS` changes that). The copies live in `/data/sandboxes`. |
+| `FLASK_PAWLINK_SANDBOX=true` | **Preview mode: try PawLink now, real accounts come later.** Each visitor gets a private copy of the app, starts logged in as a demo owner whose dog already has matches, and can register, add dogs and block without anyone else seeing it. A copy nobody has visited for 24 hours is deleted (`FLASK_SANDBOX_HOURS` changes that). The copies live in `/data/sandboxes`. |
 | `PAWLINK_SEED_DEMO=1` | Adds the demo dogs on start-up. Safe to leave on: it never adds them twice. |
 | `/data` volume | Holds the SQLite database. On start-up the container creates the tables only if the database is empty (`flask --app app ensure-db`), so restarts keep your data. |
 

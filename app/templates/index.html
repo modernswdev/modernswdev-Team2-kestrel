@@ -5,5 +5,28 @@
 {% endblock %}
 
 {% block content %}
-  <p>Better matches, better playdates.</p>
+  <p><strong>Better matches, better playdates.</strong></p>
+  <p>
+    PawLink links pups and people for safer, more predictable park meetups. Tell us about
+    your dog's size, energy and temperament, and PawLink ranks nearby dogs by how well
+    they'd play together.
+  </p>
+
+  {% if sandbox_hours %}
+    <h2>Try it now</h2>
+    <p>
+      You already have a dog, Scout, in Bryant. See who Scout matches with, add a dog of
+      your own, or block a match. Real accounts are coming later; for now everything
+      happens in your private preview.
+    </p>
+    <p>
+      <a href="{{ url_for('matches.index') }}">See Scout's matches</a> ·
+      <a href="{{ url_for('dogs.create') }}">Add a dog</a>
+    </p>
+  {% elif not g.user %}
+    <p>
+      <a href="{{ url_for('auth.register') }}">Register</a> or
+      <a href="{{ url_for('auth.login') }}">log in</a> to add your dog and see your matches.
+    </p>
+  {% endif %}
 {% endblock %}
