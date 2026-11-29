@@ -2,19 +2,24 @@
 
 {% block header %}
   <h1>{% block title %}My Dogs{% endblock %}</h1>
-  <a href="{{ url_for('dogs.create') }}">Add a dog</a>
+  <p><a href="{{ url_for('dogs.create') }}" role="button">Add a dog</a></p>
 {% endblock %}
 
 {% block content %}
+  <div class="card-grid">
   {% for dog in dogs %}
     <article>
       <h2>{{ dog['name'] }}</h2>
-      <p>{{ dog['age'] }} yrs · {{ dog['sex'] }} · ZIP {{ dog['zip_code'] }}</p>
-      <p>Size: {{ sizes[dog['size']] }}</p>
-      <p>Energy: {{ energy_levels[dog['energy_level']] }}</p>
-      <p>Temperament: {{ temperaments[dog['temperament']] }}</p>
+      <p class="muted">{{ dog['age'] }} yrs · {{ dog['sex'] }} · ZIP {{ dog['zip_code'] }}</p>
+      <ul>
+        <li><strong>Size:</strong> {{ sizes[dog['size']] }}</li>
+        <li><strong>Energy:</strong> {{ energy_levels[dog['energy_level']] }}</li>
+        <li><strong>Temperament:</strong> {{ temperaments[dog['temperament']] }}</li>
+      </ul>
+      <footer><a href="{{ url_for('matches.index') }}">See matches →</a></footer>
     </article>
   {% else %}
     <p>No dogs yet. <a href="{{ url_for('dogs.create') }}">Add your first pup.</a></p>
   {% endfor %}
+  </div>
 {% endblock %}

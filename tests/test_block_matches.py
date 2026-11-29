@@ -25,6 +25,15 @@ def test_match_cards_show_issue_26_details(client, auth):
     assert "Intense - non-stop stamina" in max_card
     assert "Outgoing - friendly, loves group play" in max_card
 
+def test_match_cards_show_percent_and_town(client, auth):
+    # Max's best match is Buddy: size 1 apart (-1), energy 1 apart (-2), and Conway is
+    # 15-50 mi from Buddy's 72204 (-1.5), so 19.5 / 24 = 81%
+    auth.login()
+    page = client.get("/matches/").data.decode()
+    max_card = next(c for c in page.split("<article>") if "<h2>Max " in c)
+    assert "81% match" in max_card
+    assert "Conway, AR 72032" in max_card
+
 def test_blocked_match_disappears_from_matches(client, auth, app):
     auth.login()
     client.post("/matches/block/2")

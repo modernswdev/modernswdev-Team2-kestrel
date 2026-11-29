@@ -49,3 +49,13 @@ def test_tier_boundary_long_distance_start():
     # Max 24 - 5 (diff) - 3.0 (distance) = 16.0
     result = score(dog_buddy, dog_luna, miles=51)
     assert result == 16.0
+
+def test_lookup_place_gives_town_and_state():
+    from app.compatibility import lookup_place
+    assert lookup_place("72022") == "Bryant, AR"
+    assert lookup_place("90210") == "Beverly Hills, CA"
+
+def test_lookup_place_unknown_zip_is_none():
+    from app.compatibility import lookup_place
+    assert lookup_place("00000") is None
+    assert lookup_place("") is None

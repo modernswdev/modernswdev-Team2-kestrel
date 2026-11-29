@@ -1,45 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}{% endblock %} - PawLink</title>
+    <meta name="description" content="Find compatible playmates for your dog and plan safer park meetups." />
+    <meta name="theme-color" content="#2d6a4f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PawLink" />
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pico.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pawlink.css') }}" />
   </head>
   <body>
     {% if sandbox_hours %}
       <aside class="sandbox-banner">
-        <p>
-          <strong>Demo sandbox.</strong> Your changes are private to this browser and are deleted
-          after {{ sandbox_hours }} hours without a visit. You start logged in as
-          {{ sandbox_login[0] }} (password {{ sandbox_login[1] }}); register your own account any time.
-        </p>
-        <form method="post" action="{{ url_for('sandbox.reset') }}">
-          <button type="submit">Start over</button>
-        </form>
+        <div class="container">
+          <p>
+            <strong>Demo sandbox.</strong> Your changes are private to this browser and are deleted
+            after {{ sandbox_hours }} hours without a visit. You start logged in as
+            {{ sandbox_login[0] }} (password {{ sandbox_login[1] }}); register your own account any time.
+          </p>
+          <form method="post" action="{{ url_for('sandbox.reset') }}">
+            <button type="submit" class="secondary outline">Start over</button>
+          </form>
+        </div>
       </aside>
     {% endif %}
-    <nav>
-      <h1><a href="{{ url_for('index') }}">PawLink</a></h1>
-      <ul>
-        {% if g.user %}
-          <li><span>{{ g.user['username'] }}</span></li>
-          <li><a href="{{ url_for('dogs.index') }}">My Dogs</a></li>
-          <li><a href="{{ url_for('matches.index') }}">Matches</a></li>
-          <li><a href="{{ url_for('auth.logout') }}">Log Out</a></li>
-        {% else %}
-          <li><a href="{{ url_for('auth.register') }}">Register</a></li>
-          <li><a href="{{ url_for('auth.login') }}">Log In</a></li>
-        {% endif %}
-      </ul>
-    </nav>
-    <section class="content">
+    <header class="container">
+      <nav>
+        <ul>
+          <li><a href="{{ url_for('index') }}" class="brand"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="" width="28" height="28"> PawLink</a></li>
+        </ul>
+        <ul>
+          {% if g.user %}
+            <li class="nav-user"><span>{{ g.user['username'] }}</span></li>
+            <li><a href="{{ url_for('dogs.index') }}">My Dogs</a></li>
+            <li><a href="{{ url_for('matches.index') }}">Matches</a></li>
+            <li><a href="{{ url_for('auth.logout') }}">Log Out</a></li>
+          {% else %}
+            <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+            <li><a href="{{ url_for('auth.login') }}" role="button">Log In</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </header>
+    <main class="container">
       <header>{% block header %}{% endblock %}</header>
       {% for message in get_flashed_messages() %}
-        <div class="flash">{{ message }}</div>
+        <div class="flash" role="status">{{ message }}</div>
       {% endfor %}
       {% block content %}{% endblock %}
-    </section>
+    </main>
     <script>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js");

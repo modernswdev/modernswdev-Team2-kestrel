@@ -23,7 +23,28 @@ def lookup_coordinates(zip_code):
             # Column 2 (index 1) is the ZIP. Column 10 (index 9) is Latitude. Column 11 (index 10) is Longitude.
             if len(row) > 10 and row[1].strip() == str(zip_code).strip():
                 return float(row[9]), float(row[10])
-                
+
+    return None
+
+def lookup_place(zip_code):
+    """
+    Returns the ZIP's town and state abbreviation from the same GeoNames
+    dataset, e.g. 'Conway, AR', or None if the ZIP isn't in it.
+    """
+    if not zip_code:
+        return None
+
+    csv_path = os.path.join(os.path.dirname(__file__), 'zip_codes.csv')
+    if not os.path.exists(csv_path):
+        return None
+
+    with open(csv_path, mode='r', encoding='utf-8') as f:
+        reader = csv.reader(f, delimiter='\t')
+        for row in reader:
+            # Column 3 (index 2) is the place name, column 5 (index 4) the state abbreviation
+            if len(row) > 4 and row[1].strip() == str(zip_code).strip():
+                return f'{row[2]}, {row[4]}'
+
     return None
 
 def calculate_miles(coord1, coord2):

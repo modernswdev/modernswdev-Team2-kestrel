@@ -3,11 +3,13 @@ from flask import (
 )
 
 from app.auth import login_required
-from app.compatibility import calculate_miles, lookup_coordinates, score
+from app.compatibility import calculate_miles, lookup_coordinates, lookup_place, score
 from app.db import get_db
 from app.dogs import ENERGY_LEVELS, SIZES, TEMPERAMENTS
 
 bp = Blueprint('matches', __name__, url_prefix='/matches')
+
+MAX_SCORE = 24.0  # score() is out of 24 points; cards show it as a percentage
 
 
 def _best_matches(db, user_id, owner_ids):
@@ -45,7 +47,11 @@ def _best_matches(db, user_id, owner_ids):
                 best_miles = miles
         if best is not None:
             # miles is from whichever of my dogs gave the best score (None if a ZIP wasn't found)
-            matches.append({'dog': other, 'score': best, 'miles': best_miles})
+            matches.append({
+                'dog': other, 'score': best, 'miles': best_miles,
+                'percent': round(best / MAX_SCORE * 100),
+                'place': lookup_place(other['zip_code']),
+            })
     matches.sort(key=lambda m: m['score'], reverse=True)
     return matches
 
