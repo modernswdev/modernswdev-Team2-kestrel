@@ -26,7 +26,7 @@ def sandbox_files(app):
 
 def test_new_visitor_starts_logged_in_with_ranked_matches(sandbox_app):
     page = sandbox_app.test_client().get("/matches/").data.decode()
-    assert "Demo sandbox." in page
+    assert "PawLink preview." in page
     assert "Log Out" in page
     # Scout (Bryant) is the visitor's dog: Bella 24.0, then Buddy 22.5, then Tank 4.0
     assert page.index("Bella") < page.index("Buddy") < page.index("Tank")
@@ -88,6 +88,22 @@ def test_health_checks_and_bad_cookies_do_not_make_or_reach_sandboxes(sandbox_ap
     assert os.path.dirname(path) == sandbox_app.config["SANDBOX_DIR"]
 
 
-def test_sandbox_mode_is_off_by_default(client, app):
-    assert "Demo sandbox." not in client.get("/").data.decode()
-    assert not os.path.exists(os.path.join(os.path.dirname(app.config["DATABASE"]), "sandboxes"))
+def test_sandbox_mode_is_off_by_default(tmp_path):
+    # Its own folder, so a sandboxes/ left in the shared temp directory can't fail it
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "pawlink.sqlite")})
+    page = app.test_client().get("/").data.decode()
+    assert "PawLink preview." not in page
+    assert not (tmp_path / "sandboxes").exists()
+
+
+def test_preview_tells_visitors_what_they_can_do_now(sandbox_app):
+    client = sandbox_app.test_client()
+    home = client.get("/").data.decode()
+    assert "Try it now" in home and "Real accounts are coming later" in home
+    assert "an account you register now lives only in your private copy" in client.get("/auth/register").data.decode()
+
+
+def test_outside_preview_the_home_page_offers_registration(client):
+    home = client.get("/").data.decode()
+    assert "Try it now" not in home
+    assert 'href="/auth/register"' in home
