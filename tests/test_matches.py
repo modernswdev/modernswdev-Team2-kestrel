@@ -1,75 +1,59 @@
-import pytest
 from app.db import get_db
 
-# test_data.sql: user 1 (test@test.com) owns Buddy/Bella/Lucy, user 2 (other@other.com) owns Max/Charlie.
 
-def block_rows(app):
-    with app.app_context():
-        return [tuple(r) for r in get_db().execute(
-            "SELECT blocker_id, blocked_id FROM blocks").fetchall()]
-
-def test_matches_show_other_owners_dogs_only(client, auth):
-    auth.login()
-    page = client.get("/matches/").data
-    assert b"Max" in page and b"Charlie" in page
-    assert b"Buddy" not in page
-
-def test_blocked_match_disappears_from_matches(client, auth, app):
-    auth.login()
-    client.post("/matches/block/2")
-    assert block_rows(app) == [(1, 2)]
-    page = client.get("/matches/").data
-    assert b"Max" not in page and b"Charlie" not in page
-
-def test_blocker_disappears_from_blocked_users_matches(client, auth):
-    auth.login()
-    client.post("/matches/block/2")
-    auth.logout()
-    auth.login("other@other.com", "other")
-    page = client.get("/matches/").data
-    assert b"Buddy" not in page
-    # ...and the blocked user cannot see the block in their blocked list either
-    assert b"Buddy" not in client.get("/matches/?show=blocked").data
-
-def test_blocked_filter_lists_blocked_users_with_unblock(client, auth):
-    auth.login()
-    client.post("/matches/block/2")
-    page = client.get("/matches/?show=blocked").data
-    assert b"Max" in page and b"Unblock" in page
-
-def test_unblock_restores_matches_both_ways(client, auth, app):
-    auth.login()
-    client.post("/matches/block/2")
-    client.post("/matches/unblock/2")
-    assert block_rows(app) == []
-    assert b"Max" in client.get("/matches/").data
-    auth.logout()
-    auth.login("other@other.com", "other")
-    assert b"Buddy" in client.get("/matches/").data
-
-def test_blocking_twice_is_harmless(client, auth, app):
-    auth.login()
-    client.post("/matches/block/2")
-    client.post("/matches/block/2")
-    assert block_rows(app) == [(1, 2)]
-
-def test_cannot_block_yourself(client, auth, app):
-    auth.login()
-    response = client.post("/matches/block/1", follow_redirects=True)
-    assert b"You cannot block yourself." in response.data
-    assert block_rows(app) == []
-
-def test_blocking_unknown_user_is_404(client, auth):
-    auth.login()
-    assert client.post("/matches/block/999").status_code == 404
-
-@pytest.mark.parametrize(("method", "path"), [
-    ("get", "/matches/"), ("post", "/matches/block/2"), ("post", "/matches/unblock/2"),
-])
-def test_logged_out_user_is_sent_to_login(client, method, path):
-    response = getattr(client, method)(path)
+def test_matches_requires_login(client):
+    response = client.get("/dogs/matches")
     assert response.headers["Location"] == "/auth/login"
 
-def test_block_requires_post(client, auth):
+
+def test_matches_prompts_when_user_has_no_dog(client, auth, app):
     auth.login()
-    assert client.get("/matches/block/2").status_code == 405
+    with app.app_context():
+        db = get_db()
+        db.execute("DELETE FROM dogs WHERE owner_id = 1")
+        db.commit()
+
+    response = client.get("/dogs/matches")
+    assert response.status_code == 200
+    assert b"Create a dog profile first" in response.data
+
+
+def test_matches_ranked_and_shows_required_details(client, auth, app):
+    auth.login()
+    with app.app_context():
+        db = get_db()
+        my_dog = db.execute("SELECT * FROM dogs WHERE owner_id = 1").fetchone()
+        # Insert a perfect match (identical stats + same ZIP as user 1's dog)
+        db.execute(
+            "INSERT INTO dogs (owner_id, name, age, sex, zip_code, size, energy_level, temperament)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (2, "PerfectPup", 3, "Female", my_dog["zip_code"], my_dog["size"], my_dog["energy_level"], my_dog["temperament"]),
+        )
+        # Insert a poor match (opposite stats + far away ZIP)
+        far_size = 5 if my_dog["size"] == 1 else 1
+        far_energy = 5 if my_dog["energy_level"] == 1 else 1
+        far_temp = 5 if my_dog["temperament"] == 1 else 1
+        db.execute(
+            "INSERT INTO dogs (owner_id, name, age, sex, zip_code, size, energy_level, temperament)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (2, "MismatchMutt", 4, "Male", "90210", far_size, far_energy, far_temp),
+        )
+        db.commit()
+
+    response = client.get("/dogs/matches")
+    assert response.status_code == 200
+    html = response.data.decode("utf-8")
+
+    # Verify own dog is excluded and both other dogs appear
+    assert my_dog["name"] not in html
+    assert "PerfectPup" in html
+    assert "MismatchMutt" in html
+
+    # Verify ranked order: PerfectPup appears before MismatchMutt
+    assert html.index("PerfectPup") < html.index("MismatchMutt")
+
+    # Verify required fields are shown (Size, Energy, Temperament, Distance)
+    assert "Size:" in html
+    assert "Energy:" in html
+    assert "Temperament:" in html
+    assert "miles away" in html
