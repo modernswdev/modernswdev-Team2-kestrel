@@ -29,6 +29,7 @@
             <button type="submit" class="secondary">Unblock {{ match.dog['owner_name'] }}</button>
           </form>
         {% else %}
+          <a href="{{ url_for('meetups.create', dog_id=match.dog['id']) }}" role="button" class="meet-button">Request a meetup</a>
           <form method="post" action="{{ url_for('matches.block', user_id=match.dog['owner_id']) }}">
             <button type="submit" class="secondary outline">Block {{ match.dog['owner_name'] }}</button>
           </form>

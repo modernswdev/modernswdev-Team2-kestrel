@@ -142,3 +142,26 @@ main > header h1 {
     max-width: 42rem;
   }
 }
+
+/* Match card and meetup actions: full-width, easy to tap */
+.meet-button {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.meetup footer.grid {
+  grid-template-columns: 1fr 1fr; /* Accept / Decline side by side, even on phones */
+}
+.meetup h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+section + section {
+  margin-top: 1.5rem;
+}
+mark.status-pending {
+  background: #fff3bf;
+}
+mark.status-declined {
+  background: #ffe3e3;
+}

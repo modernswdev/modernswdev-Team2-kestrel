@@ -32,7 +32,17 @@ def init_db_if_needed():
     if has_tables is None:
         init_db()
         return True
+    add_missing_tables()
     return False
+
+def add_missing_tables():
+    # A table added to schema.sql later (e.g. meetups) must reach databases that
+    # already exist, without touching their data: run the CREATE TABLEs as
+    # IF NOT EXISTS and skip the DROPs. Changing an existing table isn't covered.
+    with current_app.open_resource('schema.sql') as f:
+        schema = f.read().decode('utf8')
+    statements = '\n'.join(line for line in schema.splitlines() if not line.startswith('DROP TABLE'))
+    get_db().executescript(statements.replace('CREATE TABLE ', 'CREATE TABLE IF NOT EXISTS '))
 
 @click.command('init-db')
 def init_db_command():

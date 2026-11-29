@@ -48,6 +48,9 @@ def create_app(test_config=None):
     from . import matches
     app.register_blueprint(matches.bp)
 
+    from . import meetups
+    app.register_blueprint(meetups.bp)
+
     from . import demo
     demo.init_app(app)
 

@@ -17,7 +17,7 @@ import re
 import secrets
 import shutil
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from flask import Blueprint, current_app, g, redirect, request, session, url_for
 from werkzeug.security import generate_password_hash
@@ -36,6 +36,7 @@ VISITOR_EMAIL = 'demo@pawlink.demo'
 VISITOR_PASSWORD = 'pawlink-demo'
 # name, age, sex, ZIP, size, energy level, temperament: the Bryant dog from slide 6
 VISITOR_DOG = ('Scout', 4, 'Male', '72022', 3, 4, 4)
+DEMO_MEETUP_PARK = 'Burns Park, North Little Rock'
 
 bp = Blueprint('sandbox', __name__, url_prefix='/sandbox')
 
@@ -51,7 +52,7 @@ def _template_version(app):
     # A new schema or new demo data gets a new template; copies of the old one just expire
     with app.open_resource('schema.sql') as f:
         schema = f.read()
-    data = repr((DEMO_DOGS, VISITOR_EMAIL, VISITOR_DOG)).encode()
+    data = repr((DEMO_DOGS, VISITOR_EMAIL, VISITOR_DOG, DEMO_MEETUP_PARK)).encode()
     return hashlib.sha256(schema + data).hexdigest()[:12]
 
 
@@ -66,10 +67,22 @@ def _build_template(path):
             'INSERT INTO users (email, username, password_hash) VALUES (?, ?, ?)',
             (VISITOR_EMAIL, 'demo', generate_password_hash(VISITOR_PASSWORD))
         )
-        db.execute(
+        visitor_id = cursor.lastrowid
+        cursor = db.execute(
             'INSERT INTO dogs (owner_id, name, age, sex, zip_code, size, energy_level, temperament)'
             ' VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            (cursor.lastrowid, *VISITOR_DOG)
+            (visitor_id, *VISITOR_DOG)
+        )
+        # Bella's owner has already asked to meet, so the visitor can try accepting;
+        # the date is set for each new sandbox in _use_sandbox
+        bella = db.execute(
+            "SELECT d.id, d.owner_id FROM dogs d JOIN users u ON u.id = d.owner_id"
+            " WHERE u.email = 'bella.owner@pawlink.demo'"
+        ).fetchone()
+        db.execute(
+            'INSERT INTO meetups (requester_id, recipient_id, requester_dog_id, recipient_dog_id, park, meet_at)'
+            ' VALUES (?, ?, ?, ?, ?, ?)',
+            (bella['owner_id'], visitor_id, bella['id'], cursor.lastrowid, DEMO_MEETUP_PARK, '2000-01-01 10:00')
         )
         db.commit()
         close_db()
@@ -118,9 +131,14 @@ def _use_sandbox():
     if is_new:
         # A fresh sandbox starts logged in as the demo owner, so Matches has results straight away
         session.clear()
-        session['user_id'] = get_db().execute(
+        db = get_db()
+        session['user_id'] = db.execute(
             'SELECT id FROM users WHERE email = ?', (VISITOR_EMAIL,)
         ).fetchone()['id']
+        # The demo meetup request is always two days out, at 10 AM
+        soon = (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d 10:00')
+        db.execute("UPDATE meetups SET meet_at = ? WHERE status = 'pending'", (soon,))
+        db.commit()
     # Keep the login for as long as the sandbox, instead of until the browser closes
     session.permanent = True
 
