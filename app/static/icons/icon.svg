@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- PawLink app icon: white paw on the brand green (manifest theme_color).
+       AI-assisted: drawn by Claude (Anthropic) at Daniel Cronin's direction. -->
+  <rect width="512" height="512" rx="112" fill="#2d6a4f"/>
+  <g fill="#ffffff">
+    <ellipse cx="256" cy="330" rx="98" ry="84"/>
+    <ellipse cx="146" cy="226" rx="38" ry="50" transform="rotate(-24 146 226)"/>
+    <ellipse cx="214" cy="164" rx="38" ry="52" transform="rotate(-8 214 164)"/>
+    <ellipse cx="298" cy="164" rx="38" ry="52" transform="rotate(8 298 164)"/>
+    <ellipse cx="366" cy="226" rx="38" ry="50" transform="rotate(24 366 226)"/>
+  </g>
+</svg>
