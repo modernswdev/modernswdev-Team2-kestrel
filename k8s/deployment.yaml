@@ -1,0 +1,70 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pawlink
+  labels:
+    app: pawlink
+spec:
+  # One pod: the data is a SQLite file, so a second pod would mean a second copy of
+  # the database. Scaling out would need a shared database such as Postgres first.
+  replicas: 1
+  revisionHistoryLimit: 5            # how far back `kubectl rollout undo` can go
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                    # start the new pod first...
+      maxUnavailable: 0              # ...and stop the old one only once the new one is ready
+  selector:
+    matchLabels:
+      app: pawlink
+  template:
+    metadata:
+      labels:
+        app: pawlink
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001             # the image's unprivileged `pawlink` user
+        runAsGroup: 10001
+        fsGroup: 10001               # so that user can write to the volume
+      containers:
+        - name: pawlink
+          image: pawlink             # kustomization.yaml sets the real image and tag
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: pawlink-config
+            - secretRef:
+                name: pawlink-secret
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          # Not "ready" until /healthz answers, so a rolling update never sends
+          # traffic to a pod that can't serve it
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: pawlink-data
