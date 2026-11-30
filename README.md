@@ -88,10 +88,10 @@ Safe Pre-Meeting Communication - Matched owners use messaging to chat, share beh
 | **Dog profiles**: name, age, sex, ZIP code, size, energy level and temperament | #16 | #45 | ✅ Done |
 | **Compatibility matching**: browse dogs ranked by how well they match yours (scoring by Elizabeth Lee) | #26 | #44, #47 | ✅ Done |
 | **Blocking**: block a match | #29 | #48 | ✅ Done |
-| **Public demo**: try PawLink online in a private sandbox, packaged as a container image | #52 | #50 | In review |
-| **Mobile-first, installable app** | #53 | #54 | In review |
-| **Park meetups**: request a meetup and accept or decline requests | #27 | #54 | In review |
-| **Messaging**: talk with a match before meeting | #28 | #54 | In review |
+| **Public demo**: try PawLink online in a private sandbox, packaged as a container image | #52 | #50 | ✅ Done |
+| **Mobile-first, installable app** | #53 | #54 | ✅ Done |
+| **Park meetups**: request a meetup and accept or decline requests | #27 | #54 | ✅ Done |
+| **Messaging**: talk with a match before meeting | #28 | #54 | ✅ Done |
 
 ## Team Workflow
 
