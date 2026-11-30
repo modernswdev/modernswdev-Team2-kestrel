@@ -1,0 +1,16 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+# Apply with: kubectl apply -f k8s/namespace.yaml && kubectl apply -k k8s
+# CI pins the image to the commit it just built and tested:
+#   cd k8s && kustomize edit set image pawlink=pawlink:<commit sha>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: pawlink
+resources:
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+images:
+  - name: pawlink
+    newName: pawlink
+    newTag: local

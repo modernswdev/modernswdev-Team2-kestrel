@@ -1,0 +1,5 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pawlink

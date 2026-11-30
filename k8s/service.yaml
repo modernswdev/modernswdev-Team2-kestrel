@@ -1,0 +1,17 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+# Cluster-internal address for the app. To reach it from your machine:
+#   kubectl -n pawlink port-forward service/pawlink 8000:80
+apiVersion: v1
+kind: Service
+metadata:
+  name: pawlink
+  labels:
+    app: pawlink
+spec:
+  type: ClusterIP
+  selector:
+    app: pawlink
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

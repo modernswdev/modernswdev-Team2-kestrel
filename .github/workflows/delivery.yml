@@ -1,0 +1,161 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+#
+# Delivery pipeline, alongside ci.yml (whose `test` job is the required check):
+#   image ──► kubernetes ──► publish (main only)
+# `image` builds the container (the Dockerfile runs the test suite inside it) and
+# smoke-tests the running container. `kubernetes` deploys that exact image to a
+# throwaway kind cluster on the runner and checks the app through its Service.
+# On main, `publish` pushes the tested image to the GitHub Container Registry.
+# Modelled on the python-example-project pipeline in modernswdev/examples.
+name: Delivery
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+# A new push to a PR cancels that PR's older run; runs on main are never cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: pawlink:${{ github.sha }}
+  KIND_VERSION: v0.32.0
+
+jobs:
+  image:
+    name: Build and smoke-test the image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image (runs the test suite inside it)
+        run: docker build -t "$IMAGE" .
+
+      - name: Start it in demo mode
+        run: |
+          docker run -d --name pawlink -p 8000:8000 \
+            -e FLASK_SECRET_KEY="$(openssl rand -hex 32)" -e FLASK_PAWLINK_SANDBOX=true "$IMAGE"
+          curl --silent --show-error --fail --output /dev/null --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/healthz
+
+      - name: Smoke test the running container
+        run: |
+          curl --silent --fail http://localhost:8000/healthz | grep -q healthy
+          # A first visit gets a demo sandbox with ranked matches
+          curl --silent --fail --cookie-jar jar --cookie jar http://localhost:8000/matches/ | grep -q "% match"
+          curl --silent --fail --cookie-jar jar --cookie jar http://localhost:8000/meetups/ | grep -q "Bella wants to meet Scout"
+
+      - name: Show container logs
+        if: always()
+        run: docker logs pawlink
+
+      # Build once, ship that build: the next jobs use these exact bytes
+      - name: Save the image
+        run: docker save "$IMAGE" | gzip > image.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pawlink-image
+          path: image.tar.gz
+          retention-days: 7
+
+  kubernetes:
+    name: Deploy to Kubernetes (kind)
+    runs-on: ubuntu-latest
+    needs: image
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pawlink-image
+
+      - name: Load the tested image
+        run: docker load -i image.tar.gz
+
+      - name: Create a kind cluster on the runner
+        run: |
+          curl --silent --show-error --fail --location --output kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64"
+          chmod +x kind && sudo mv kind /usr/local/bin/kind
+          kind create cluster --name pawlink --wait 120s
+          kind load docker-image "$IMAGE" --name pawlink
+
+      - name: Deploy the manifests in k8s/
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          key="$(openssl rand -hex 32)"
+          test -n "$key"   # never deploy with an empty secret key
+          kubectl -n pawlink create secret generic pawlink-secret --from-literal=FLASK_SECRET_KEY="$key"
+          (cd k8s && kustomize edit set image "pawlink=$IMAGE")
+          kubectl apply -k k8s
+          kubectl -n pawlink rollout status deployment/pawlink --timeout=180s
+
+      - name: Check the app through its Service
+        run: |
+          kubectl -n pawlink port-forward service/pawlink 8000:80 > port-forward.log 2>&1 &
+          curl --silent --show-error --fail --output /dev/null --retry 20 --retry-delay 1 --retry-all-errors http://localhost:8000/healthz
+          curl --silent --fail --cookie-jar jar --cookie jar http://localhost:8000/matches/ | grep -q "% match"
+
+      - name: Rolling restart (a new pod takes over before the old one stops)
+        run: |
+          kubectl -n pawlink rollout restart deployment/pawlink
+          kubectl -n pawlink rollout status deployment/pawlink --timeout=180s
+
+      - name: Add the cluster state to the run summary
+        if: always()
+        run: |
+          {
+            echo "### Kubernetes deployment"
+            echo ""
+            echo '```'
+            echo "\$ kubectl config current-context"
+            kubectl config current-context
+            echo ""
+            echo "\$ kubectl get nodes"
+            kubectl get nodes
+            echo ""
+            echo "\$ kubectl -n pawlink get deployments,pods,services,pvc"
+            kubectl -n pawlink get deployments,pods,services,pvc
+            echo ""
+            echo "\$ kubectl -n pawlink rollout history deployment/pawlink"
+            kubectl -n pawlink rollout history deployment/pawlink
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show pod details and logs
+        if: failure()
+        run: |
+          kubectl -n pawlink describe pods
+          kubectl -n pawlink logs deployment/pawlink --all-containers || true
+
+  publish:
+    name: Publish to GitHub Container Registry
+    runs-on: ubuntu-latest
+    needs: kubernetes
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pawlink-image
+
+      - name: Push the tested image
+        env:
+          REGISTRY_IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          docker load -i image.tar.gz
+          target="$(echo "$REGISTRY_IMAGE" | tr '[:upper:]' '[:lower:]')"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE" "$target:${{ github.sha }}"
+          docker tag "$IMAGE" "$target:latest"
+          docker push "$target:${{ github.sha }}"
+          docker push "$target:latest"
+          echo "Published \`$target:${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
