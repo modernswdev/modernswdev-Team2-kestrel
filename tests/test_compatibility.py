@@ -1,5 +1,4 @@
 # tests/test_compatibility.py
-import pytest
 from app.compatibility import score
 
 # We define standard dog profiles to pass into our function

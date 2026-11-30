@@ -1,5 +1,3 @@
-import pytest
-import sqlite3
 from app.db import get_db
 
 def user_in_db(app, email):

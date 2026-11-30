@@ -3,13 +3,8 @@
 - **Dates:** Oct 19 - Nov 1
 - **Scrum Master:** Mia Diaz Cruz
 - **Meeting date:** 2026-10-26
-- **Attendees:** **TODO**
 
 This record was written on 2026-11-10, not taken during the meeting.
-
-## Sprint goal
-
-**TODO** one sentence. Suggested: A registered user can add their dog's profile and see other dogs ranked by how well they match.
 
 ## Sprint backlog
 

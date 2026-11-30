@@ -1,4 +1,3 @@
-import pytest
 
 def test_home_page_loads(client):
     response = client.get("/")

@@ -2,10 +2,6 @@
 
 - **Format:** No meeting. Written on 2026-11-10 and approved by the team on its pull request in place of a meeting. Add, change or disagree in the review comments.
 
-## Previous action items
-
-**TODO** status of the Sprint 1 action item.
-
 ## What went well
 
 - Elizabeth's compatibility formula answered #26's open question about how to weight the criteria, and the dog profile (#16) uses the same 1-5 scales, so the two fit together without rework.

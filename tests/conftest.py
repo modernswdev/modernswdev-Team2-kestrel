@@ -1,5 +1,7 @@
 # copied from [https://flask.palletsprojects.com/en/2.3.x/testing/#a-minimal-application] and modified to use the app factory
-import os, tempfile, pytest
+import os
+import tempfile
+import pytest
 from app import create_app
 from app.db import get_db, init_db
 
