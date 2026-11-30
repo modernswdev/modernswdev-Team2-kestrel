@@ -1,0 +1,10 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+# Non-secret settings. FLASK_* variables override the app's config (app/__init__.py).
+# The secret key is a Secret created at deploy time, never stored in the repo:
+#   kubectl -n pawlink create secret generic pawlink-secret --from-literal=FLASK_SECRET_KEY="$(openssl rand -hex 32)"
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pawlink-config
+data:
+  FLASK_PAWLINK_SANDBOX: "true"   # public demo mode: a private sandbox per visitor

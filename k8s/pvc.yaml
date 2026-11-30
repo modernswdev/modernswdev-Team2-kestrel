@@ -1,0 +1,11 @@
+# AI-assisted: written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him.
+# Disk for the SQLite database and the demo sandboxes, so they survive a pod restart.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pawlink-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

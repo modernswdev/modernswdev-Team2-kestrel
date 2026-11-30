@@ -168,3 +168,23 @@ Then open <http://localhost:8000>.
 The container serves the app with gunicorn on port 8000, runs as an unprivileged user, and reports its health at `/healthz`.
 
 > **AI assistance.** The release image and the demo sandbox were written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him; files written that way say so in their first lines. Container practices follow Daniel Trimble's examples in [modernswdev/examples](https://github.com/modernswdev/examples), `/healthz` comes from the Module 7 exercise, and the demo data follows Elizabeth Lee's presentation script.
+
+## Running on Kubernetes
+
+The manifests in [`k8s/`](k8s/) run the release image as a Deployment (one pod, health checks on `/healthz`, rolling updates), a Service, a ConfigMap for settings and a PersistentVolumeClaim for the database. On any cluster, for example a local one made with [kind](https://kind.sigs.k8s.io/):
+
+    docker build -t pawlink:local .
+    kind create cluster --name pawlink && kind load docker-image pawlink:local --name pawlink
+    kubectl apply -f k8s/namespace.yaml
+    kubectl -n pawlink create secret generic pawlink-secret --from-literal=FLASK_SECRET_KEY="$(openssl rand -hex 32)"
+    kubectl apply -k k8s
+    kubectl -n pawlink rollout status deployment/pawlink
+    kubectl -n pawlink port-forward service/pawlink 8000:80
+
+Then open <http://localhost:8000>.
+
+It runs **one pod** on purpose: the data is a SQLite file, so a second pod would have its own copy of the database. Running more than one would need a shared database such as Postgres.
+
+**In CI**, the Delivery workflow (`.github/workflows/delivery.yml`) does the same on every pull request: it builds and smoke-tests the image, deploys that exact image to a throwaway kind cluster, checks the app through its Service, performs a rolling restart, and lists `kubectl config current-context` and `kubectl get` in the run summary. On `main` it also publishes the image to the GitHub Container Registry.
+
+> **AI assistance.** The Kubernetes manifests and the Delivery workflow were written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him. They follow the python-example-project pipeline in Daniel Trimble's [modernswdev/examples](https://github.com/modernswdev/examples).
