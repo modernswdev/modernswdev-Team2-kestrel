@@ -37,7 +37,7 @@ def register():
                 )
                 db.commit()
             except db.IntegrityError:
-                error = f'Registration failed.'
+                error = 'Registration failed.'
             else:
                 return redirect(url_for('auth.login'))
 

@@ -99,7 +99,7 @@ Safe Pre-Meeting Communication - Matched owners use messaging to chat, share beh
 
 Every pull request is reviewed and approved by a team member who did not write the changes. Each pull request describes what changed and why. A pull request that implements a backlog item links to that Issue, all acceptance criteria on the Issue are met, and all tests pass (enforced by CI).
 
-This Definition of Done will grow to include static analysis in later iterations.
+Every pull request also passes static analysis (ruff) in CI before the tests run.
 
 ### Communication
 
