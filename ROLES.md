@@ -21,5 +21,5 @@ Scrum Master will rotate among team members each sprint.
 | Inception | Sep 27 – Oct 4 | Elizabeth Lee |
 | Sprint 1 | Oct 5 – Oct 18 | Daniel Cronin |
 | Sprint 2 | Oct 19 – Nov 1 | Mia Diaz Cruz |
-| Sprint 3 | Nov 2 – Nov 15 | TBD |
-| Sprint 4 | Nov 16 – Dec 6 | TBD |
+| Sprint 3 | Nov 2 – Nov 15 | Elizabeth Lee |
+| Sprint 4 | Nov 16 – Dec 6 | Daniel Cronin |

@@ -1,5 +1,12 @@
 # Team 2 Project - "PawLink"
 
+## Links
+
+- **Live demo:** https://pawlink.apps.dcron.in
+- **Presentation slides:** [team drive folder](https://drive.google.com/drive/folders/0AHW0BhH7fs0iUk9PVA)
+- **Project board:** [Team 2 - PawLink](https://github.com/orgs/modernswdev/projects/16)
+- **Meeting records:** [`meetings/`](meetings/) (cadence in [MEETINGS.md](MEETINGS.md))
+
 ## Team Members
 - Daniel Trimble (dstrimble)
 - Billy Spann (billyspann)
@@ -74,13 +81,17 @@ Safe Pre-Meeting Communication - Matched owners use messaging to chat, share beh
 
 ## Key Features
 
-- **Account registration**: sign up with an email and password (#14)
-- **Log in and log out** (#24)
-- **Dog profiles**: name, age, sex, size, energy level, and temperament (#16)
-- **Compatibility matching**: browse dogs ranked by how well they match yours (#26) - (Assigned to: Elizabeth)
-- **Messaging**: talk with a match before meeting (#28)
-- **Park meetups**: request a meetup and accept or decline requests (#27)
-- **Blocking**: block a match (#29)
+| Feature | Issue | Pull request | Status |
+| :--- | :--- | :--- | :--- |
+| **Account registration**: sign up with an email and password | #14 | #35, #42 | ✅ Done |
+| **Log in and log out** | #24 | #35 | ✅ Done |
+| **Dog profiles**: name, age, sex, ZIP code, size, energy level and temperament | #16 | #45 | ✅ Done |
+| **Compatibility matching**: browse dogs ranked by how well they match yours (scoring by Elizabeth Lee) | #26 | #44, #47 | ✅ Done |
+| **Blocking**: block a match | #29 | #48 | ✅ Done |
+| **Public demo**: try PawLink online in a private sandbox, packaged as a container image | #52 | #50 | ✅ Done |
+| **Mobile-first, installable app** | #53 | #54 | ✅ Done |
+| **Park meetups**: request a meetup and accept or decline requests | #27 | #54 | ✅ Done |
+| **Messaging**: talk with a match before meeting | #28 | #54 | ✅ Done |
 
 ## Team Workflow
 
