@@ -1,0 +1,14 @@
+# Keep the build context to what the image needs: app/ for runtime,
+# tests/ and pyproject.toml for the test stage.
+.git
+.github
+.devcontainer
+.vscode
+.venv
+__pycache__
+.pytest_cache
+instance
+docs
+meetings
+*.pptx
+*.md

@@ -135,3 +135,25 @@ Click **Open in Browser** when it pops up. **Ctrl+C** stops it.
 **`pytest: command not found`?** Run `pip install -r requirements.txt`, then try again.
 
 **Working on your own computer instead?** You need Python 3.11+ and git. Clone the repo, run `pip install -r requirements.txt` (in a virtual environment), and the steps above work the same.
+
+**Want some dogs to match against?** `flask --app app seed-demo` adds the three demo dogs from the presentation (Bella, Buddy, Tank). Running it again adds nothing.
+
+## Running the Release Image
+
+The `Dockerfile` builds the image that gets deployed. Building it also runs the whole test suite inside the image, so **if any test fails, the build fails** and no image is produced.
+
+    docker build -t pawlink .
+    docker run -p 8000:8000 -e FLASK_SECRET_KEY=change-me -e PAWLINK_SEED_DEMO=1 -v pawlink-data:/data pawlink
+
+Then open <http://localhost:8000>.
+
+| Setting | What it does |
+| --- | --- |
+| `FLASK_SECRET_KEY` | Signs login sessions. **Set it to a long random value in any real deployment**; without it the app falls back to the insecure `dev` key and logs a warning. |
+| `FLASK_PAWLINK_SANDBOX=true` | **Public demo mode**, used by the live site. Each visitor gets a private copy of the app, starts logged in as a demo owner whose dog already has matches, and can register, add dogs and block without anyone else seeing it. A copy nobody has visited for 24 hours is deleted (`FLASK_SANDBOX_HOURS` changes that). The copies live in `/data/sandboxes`. |
+| `PAWLINK_SEED_DEMO=1` | Adds the demo dogs on start-up. Safe to leave on: it never adds them twice. |
+| `/data` volume | Holds the SQLite database. On start-up the container creates the tables only if the database is empty (`flask --app app ensure-db`), so restarts keep your data. |
+
+The container serves the app with gunicorn on port 8000, runs as an unprivileged user, and reports its health at `/healthz`.
+
+> **AI assistance.** The release image and the demo sandbox were written by Claude (Anthropic) at Daniel Cronin's direction and reviewed by him; files written that way say so in their first lines. Container practices follow Daniel Trimble's examples in [modernswdev/examples](https://github.com/modernswdev/examples), `/healthz` comes from the Module 7 exercise, and the demo data follows Elizabeth Lee's presentation script.
